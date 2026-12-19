@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hernia Solution — HPS System</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#111111;--forest-2:#0A0A0A;--forest-3:#2A2A2A;
+  --lime:#FFA800;--lime-hi:#FFB92E;--lime-deep:#E69500;--lime-soft:#FFF3D6;
+  --mist:#FFF8EA;--ink:#1A1A1A;--muted:#5E5650;--rule:#EADBC0;--white:#fff;
+  --on-dark:#E8DEDA;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:24px;--wrap:1160px;--gut:clamp(20px,4vw,48px);--bar:40px;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --shadow:0 18px 40px -22px rgba(17,17,17,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.7;font-weight:500;text-align:center;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+ul{list-style:none;margin:0;padding:0}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--font);font-weight:800;margin:0;color:var(--forest);letter-spacing:-.025em}
+p{margin:0 auto 1.1em;max-width:62ch;text-wrap:pretty}
+:focus-visible{outline:3px solid var(--lime-deep);outline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+.narrow{max-width:820px;margin:0 auto}
+.not-ready{margin-top:22px;padding:16px 22px;border:2px solid currentColor;border-radius:16px;font-size:1.05rem;line-height:1.5}
+.mid{max-width:1000px;margin:0 auto}
+.an,.pf{font:inherit}
+
+/* ---------- top bar ---------- */
+.ticker{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:95;background:var(--forest-2);color:var(--lime);overflow:hidden;display:flex;align-items:center;font-size:.8rem;font-weight:700;letter-spacing:.02em}
+.ticker-track{display:flex;white-space:nowrap;animation:tick 42s linear infinite}
+.ticker span{display:inline-flex;align-items:center;gap:12px;padding-right:64px;text-transform:uppercase}
+.ticker .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none;animation:blink 1.4s ease-in-out infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+@keyframes blink{50%{opacity:.3}}
+.progress{position:fixed;inset:var(--bar) 0 auto 0;height:3px;z-index:100}
+.progress i{display:block;height:100%;background:var(--lime);transform:scaleX(0);transform-origin:left}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--lime);color:var(--forest);padding:16px 34px;border-radius:999px;font-weight:800;font-size:1rem;border:0;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 12px 24px -14px rgba(17,17,17,.6)}
+.btn:after{content:"↗";font-size:1.05em}
+.btn:hover{background:var(--lime-hi);transform:translateY(-2px)}
+.btn.submit{width:100%;padding:18px 24px}
+.btn.submit:after{content:none}
+.t-deep .btn,.t-black .btn{box-shadow:0 0 0 6px rgba(255,168,0,.18)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;padding-top:calc(var(--bar) + 72px);display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 30%,#F6FFD6 0%,#E4F5B8 45%,#FFF8EA 100%);overflow:hidden}
+.hero-art{position:absolute;left:50%;top:44%;width:min(120vw,1100px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.hero-art svg{width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke:var(--forest);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s var(--ease) forwards;animation-delay:calc(var(--i)*110ms + .2s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.weak{display:none;fill:var(--lime);stroke:var(--forest);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:fade .8s 2.4s forwards,ping 2.2s ease-in-out 3.2s infinite}
+@keyframes fade{to{opacity:1}}
+@keyframes ping{50%{transform:scale(1.8)}}
+.shapes{display:none}
+.hero-inner{position:relative;z-index:3;padding-bottom:clamp(40px,6vw,72px)}
+.hero h1{font-size:clamp(2rem,4.8vw,4rem);line-height:1.1;letter-spacing:-.035em;max-width:17em;margin:0 auto;color:var(--forest-2);text-wrap:balance}
+.hero h1 .h1-sub{display:inline-block;font-size:.5em;line-height:1.25;letter-spacing:-.01em;margin-bottom:.7em;background:#D62828;color:#fff;padding:.3em .7em .4em;border-radius:12px}
+.hero h1 .h1-main{display:block}
+.hero h1 .days{display:inline-block;background:#D62828;color:#fff;padding:.04em .3em .1em;border-radius:12px;margin-top:.15em}
+.hero-lower{margin-top:clamp(28px,4vw,48px)}
+.lead{font-size:1.2rem;line-height:1.65;color:var(--ink);max-width:52ch}
+.actions{display:flex;justify-content:center;margin-top:32px}
+.stats{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-bottom:48px}
+.stat{background:#fff;border-radius:var(--r);padding:30px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stat:nth-child(2){background:var(--lime)}
+.stat b{display:block;font-weight:800;font-size:clamp(2.6rem,4.4vw,3.6rem);line-height:1;color:var(--forest);letter-spacing:-.03em}
+.stat span{display:block;margin:12px auto 0;font-size:.95rem;color:var(--muted);line-height:1.5;max-width:24ch}
+.stat:nth-child(2) span{color:var(--forest)}
+
+/* ---------- sections ---------- */
+.sec{padding:clamp(72px,9vw,120px) 0}
+.t-white{background:#fff}
+.t-yellow{background:var(--mist)}
+.t-red{background:var(--lime-soft)}
+.t-deep{background:var(--forest);color:var(--on-dark)}
+.t-black{background:var(--forest-2);color:var(--on-dark)}
+.t-deep h2,.t-deep h3,.t-black h2,.t-black h3{color:#fff}
+.t-deep p,.t-black p{color:var(--on-dark)}
+.t-deep .big,.t-black .big{color:#fff}
+.t-deep .lead,.t-black .lead{color:var(--on-dark)}
+.al-l,.al-r,.al-c{text-align:center}
+.al-l .narrow,.al-r .narrow{max-width:820px}
+
+.label{display:inline-block;background:var(--lime);color:var(--forest);padding:8px 20px;border-radius:999px;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:22px}
+.t-deep .label,.t-black .label{background:rgba(255,168,0,.16);color:var(--lime);box-shadow:inset 0 0 0 1px rgba(255,168,0,.45)}
+h2{font-size:clamp(1.9rem,3.8vw,3.1rem);line-height:1.14;max-width:18em;margin:0 auto clamp(22px,3vw,36px);text-wrap:balance}
+h2.wide{max-width:20em}
+h3.sub{font-size:clamp(1.5rem,2.6vw,2rem);margin-bottom:24px}
+.big{font-weight:800;font-size:clamp(1.8rem,4.2vw,3.2rem);line-height:1.14;letter-spacing:-.03em;max-width:17em;margin:0 auto 20px;color:var(--forest);text-wrap:balance}
+.beat{animation:beat 1.9s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.05)}}
+.t-black .big,.t-deep .beat{color:var(--lime)}
+.strong{font-weight:700;font-size:1.15rem}
+.t-deep .strong{color:#fff}
+
+.fig{margin:clamp(32px,4vw,52px) auto}
+.fig img{margin:0 auto;border-radius:var(--r);background:#fff;box-shadow:var(--shadow)}
+.fig.sm img{max-width:min(100%,520px)}
+.fig.md img{max-width:min(100%,760px)}
+.fig.lg img{max-width:min(100%,940px)}
+.fig.gap{display:grid;gap:24px}
+.sec .wrap>.fig:first-child{margin-top:0}
+
+.statement{font-weight:800;font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.3;color:var(--forest);max-width:20em;margin:20px auto}
+.statement mark{background:linear-gradient(var(--lime),var(--lime)) 0 0/0% 100% no-repeat;color:var(--forest);padding:.05em .3em;border-radius:10px;transition:background-size .9s var(--ease) .5s}
+.in mark{background-size:100% 100%}
+
+/* cards */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:44px}
+.type,.cause,.review{background:#fff;color:var(--ink);border-radius:var(--r);box-shadow:var(--shadow);transition:translate .3s var(--ease),box-shadow .3s}
+.type{padding:32px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.type h3{font-size:1.35rem;margin-bottom:8px}
+.type p,.cause p{margin:0 auto;font-size:.97rem;color:var(--muted)}
+.type:hover,.cause:hover,.review:hover{translate:0 -6px}
+
+.pull{background:#fff;border-radius:var(--r);padding:clamp(28px,4vw,44px);font-weight:800;font-size:clamp(1.4rem,2.8vw,2.1rem);line-height:1.3;color:var(--forest);max-width:20em;margin:0 auto 40px;box-shadow:var(--shadow);border:3px solid var(--lime)}
+.pull p{margin:0 auto .5em;max-width:none}
+.pull p:last-child{margin:0}
+
+.zig{display:grid;gap:22px;max-width:760px;margin:0 auto}
+.zig p{margin:0 auto;max-width:34ch;font-weight:700;font-size:clamp(1.25rem,2.4vw,1.8rem);line-height:1.35;color:var(--forest)}
+.zig p+p:before{content:"";display:block;width:44px;height:4px;border-radius:4px;background:var(--lime);margin:0 auto 22px}
+.t-deep .zig p{color:#fff}
+.zig.wall p{font-size:clamp(1.15rem,2vw,1.5rem);max-width:44ch}
+
+.lines{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:900px;margin:30px auto 36px}
+.lines li{background:#fff;border-radius:18px;padding:20px 14px;font-weight:800;font-size:1.15rem;color:var(--forest);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;min-height:84px}
+.narrow:has(.lines){max-width:900px}
+
+.causes{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin:44px auto 0;max-width:1060px}
+.cause{flex:0 0 calc(33.333% - 15px);padding:30px 24px}
+.cause h3{font-size:1.25rem;margin-bottom:10px;line-height:1.25}
+.cause p{max-width:30ch}
+
+.hps-def{display:block;width:fit-content;max-width:100%;margin:8px auto 0;padding:16px 30px;border:2px solid var(--lime);border-radius:999px;font-weight:700;font-size:clamp(1.1rem,2vw,1.5rem);color:#fff;background:rgba(255,168,0,.08)}
+.hps-def b{color:var(--lime);font-weight:800}
+.t-red .hps-def{color:var(--forest);background:#fff;border-color:var(--forest)}
+.t-red .hps-def b{color:var(--forest-3)}
+
+/* steps */
+.step-sec{padding:clamp(56px,7vw,88px) 0}
+.step-grid{display:flex;flex-direction:column;align-items:center;gap:22px;max-width:760px;margin:0 auto;background:#fff;border-radius:32px;padding:clamp(32px,5vw,56px);box-shadow:var(--shadow)}
+.big-n{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:var(--lime);color:var(--forest);font-weight:800;font-size:3rem;line-height:1;box-shadow:0 0 0 10px rgba(255,168,0,.3)}
+.step-h{font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.25;color:var(--forest);margin-bottom:10px}
+.step-grid p{margin:0 auto;color:var(--muted);font-size:1.1rem}
+.step-grid h3{color:var(--forest)!important}
+.step-sec.t-deep .step-grid{background:var(--forest-3);box-shadow:none}
+.step-sec.t-deep .step-grid h3{color:#fff!important}
+.step-sec.t-deep .step-grid p{color:var(--on-dark)}
+
+/* checks */
+.checks{display:grid;gap:12px;max-width:640px;margin:0 auto}
+.checks li{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border-radius:18px;padding:16px 22px;font-weight:700;color:var(--forest);box-shadow:var(--shadow)}
+.checks svg{flex:none;width:30px;height:30px;padding:7px;border-radius:50%;background:var(--lime);stroke:var(--forest);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.t-deep .checks li{background:var(--forest-3);color:#fff;box-shadow:none}
+.checks.grid3{max-width:1060px;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:0}
+.checks.grid3 li{flex-direction:column;justify-content:center;text-align:center;padding:28px 18px;min-height:150px;gap:14px;border-radius:var(--r);transition:translate .3s var(--ease)}
+.checks.grid3 li:hover{translate:0 -6px}
+.t-red .checks,.t-deep .checks{margin-left:auto;margin-right:auto}
+
+/* duration chart */
+.chart{max-width:820px;margin:0 auto;background:#fff;border-radius:32px;padding:clamp(24px,4vw,44px);box-shadow:var(--shadow)}
+.bar-row{padding:24px 0;border-bottom:1px solid var(--rule)}
+.bar-row:first-child{padding-top:0}
+.bar-row strong{display:block;font-weight:800;font-size:clamp(1.4rem,2.6vw,1.8rem);line-height:1.2;color:var(--forest)}
+.bar-row span{display:block;font-size:1rem;color:var(--muted);margin:4px auto 16px;max-width:50ch;line-height:1.5}
+.track{position:relative;height:14px;background:#F1E6CF;border-radius:999px;overflow:hidden}
+.fill{position:absolute;top:0;bottom:0;background:var(--forest);border-radius:999px;transform:scaleX(0);transform-origin:left;transition:transform 1.3s var(--ease) .15s}
+.fill.in{transform:none}
+.bar-row:nth-of-type(1) .fill{background:var(--forest-3)}
+.bar-row:nth-of-type(2) .fill{background:var(--forest)}
+.bar-row.odd{border-bottom:0}
+.bar-row.odd .fill{background:var(--lime);box-shadow:inset 0 0 0 2px var(--forest)}
+.axis{display:flex;justify-content:space-between;margin-top:4px;font-size:.8rem;color:var(--muted);font-weight:700}
+
+/* product */
+.photo{width:min(100%,440px);margin:0 auto;padding:18px;background:#fff;border-radius:32px;box-shadow:var(--shadow);border:3px solid var(--lime)}
+.photo img{border-radius:20px}
+.product-name{font-weight:800;font-size:clamp(1.6rem,3vw,2.3rem);color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.price-label{font-size:.85rem;font-weight:800;color:var(--lime);margin:28px 0 12px;letter-spacing:.08em;text-transform:uppercase}
+.price-block{display:inline-block;min-width:min(100%,340px);margin:0 auto 32px;padding:24px 40px 28px;background:var(--lime);border-radius:var(--r)}
+.price-block .was{display:block;color:var(--forest);opacity:.7;text-decoration:line-through;font-size:1.25rem;line-height:1.2;font-weight:700}
+.price-block .now{display:block;font-weight:800;font-size:clamp(3rem,6vw,4.4rem);line-height:1.05;color:var(--forest);letter-spacing:-.03em}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.review{padding:34px 26px;margin:0;display:flex;flex-direction:column;align-items:center}
+.review h3{font-size:1.15rem;margin-bottom:10px}
+.review .stars{color:#F5B301;font-size:1.1rem;letter-spacing:4px;margin-bottom:16px}
+.review blockquote{margin:0 auto 24px;font-size:1rem;line-height:1.65;color:var(--ink);font-weight:500;flex:1}
+.who{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:auto}
+.av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--forest);font-weight:800}
+.who cite{font-style:normal;font-weight:800;font-size:.95rem;color:var(--forest);text-align:left;line-height:1.3}
+.who cite small{display:block;font-weight:600;color:var(--muted);font-size:.82rem}
+
+.note{margin:36px auto 0;padding:22px 28px;background:#fff;border:2px solid var(--forest);border-radius:20px;color:var(--forest);font-weight:700;max-width:60ch}
+
+/* timeline */
+.timeline{position:relative;margin:0 auto;max-width:1100px}
+.timeline .line{position:absolute;left:12.5%;right:12.5%;top:17px;height:3px;border-radius:3px;background:rgba(255,255,255,.2)}
+.timeline .line i{display:block;height:100%;background:var(--lime);border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform 2.2s var(--ease) .2s}
+.timeline.in .line i{transform:none}
+.mile-wrap{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.node{display:block;margin:calc(17px - var(--s)/2) auto 0;border-radius:50%;background:var(--lime);transform:scale(0);transition:transform .7s var(--ease);transition-delay:calc(var(--i)*450ms + .5s)}
+.mile:last-child .node{background:#fff}
+.timeline.in .node{transform:none}
+.shot{margin:24px auto 0;aspect-ratio:3/4;max-width:240px;overflow:hidden;border-radius:20px;border:3px solid rgba(255,168,0,.5);background:var(--forest-3)}
+.shot img{width:100%;height:100%;object-fit:cover}
+.mile strong{display:block;margin-top:18px;font-weight:800;font-size:1.3rem;color:#fff;line-height:1.25}
+
+/* form */
+form{background:#fff;color:var(--ink);border-radius:32px;padding:clamp(24px,4vw,52px);max-width:900px;margin:0 auto;border-top:8px solid var(--lime);box-shadow:var(--shadow);text-align:left}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.f{display:flex;flex-direction:column;gap:9px;min-width:0}
+.f.full{grid-column:1/-1}
+.f>label,.f>.lab{font-size:.92rem;font-weight:800;color:var(--forest)}
+.f input[type=text],.f input[type=tel],.f select,.f textarea{width:100%;background:#fff;border:1.5px solid #E0D2B8;border-radius:14px;padding:14px 16px;font-size:1rem;transition:border-color .2s,box-shadow .2s}
+.f textarea{min-height:110px;resize:vertical}
+.f input::placeholder,.f textarea::placeholder{color:#A39889}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--forest);box-shadow:0 0 0 4px rgba(255,168,0,.45)}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choices label{position:relative;cursor:pointer}
+.choices input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.choices span{display:block;padding:11px 20px;border:1.5px solid #E0D2B8;background:#fff;border-radius:999px;font-size:.95rem;font-weight:600;transition:all .2s}
+.choices label:hover span{border-color:var(--forest)}
+.choices input:checked+span{background:var(--lime);color:var(--forest);border-color:var(--forest);font-weight:800}
+.choices input:focus-visible+span{outline:3px solid var(--lime-deep);outline-offset:2px}
+.success{display:none;margin:18px auto 0;padding:16px 18px;background:var(--lime-soft);color:var(--forest);border-radius:16px;font-size:.95rem;font-weight:700;max-width:none;text-align:center}
+
+footer{background:var(--forest-2);color:#BFB4AE;padding:56px 0;font-size:.95rem;border-top:6px solid var(--lime)}
+footer p{margin:0 auto .4em;max-width:none}
+footer b{color:var(--lime);font-weight:800}
+
+/* marquees */
+.marq{display:flex;overflow:hidden;white-space:nowrap;font-weight:800;text-transform:uppercase;font-size:clamp(1.2rem,3vw,2rem);line-height:1;padding:.7em 0;letter-spacing:.02em}
+.marq-track{display:flex;flex:none;will-change:transform}
+.marq-group{display:flex;flex:none}
+.marq span{display:inline-flex;align-items:center;padding-right:1em}
+.marq span:after{content:"";width:.4em;height:.4em;background:currentColor;border-radius:50%;margin-left:1em}
+.m1{background:var(--lime);color:var(--forest)}
+.m1 .marq-track{animation:tick 36s linear infinite}
+.m1:hover .marq-track{animation-play-state:paused}
+.m2{background:var(--forest-2);color:var(--lime)}
+
+/* reveal */
+.js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0)*90ms)}
+.js [data-reveal].in{opacity:1;transform:none}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.wi{display:inline-block;transition:transform .8s var(--ease),opacity .6s;transition-delay:calc(var(--k,0)*45ms)}
+.js [data-split]:not(.in) .wi{transform:translateY(115%);opacity:0}
+.in .wi{transform:none;opacity:1}
+
+/* responsive */
+@media(max-width:980px){
+  .types{grid-template-columns:repeat(2,1fr)}
+  .reviews{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}
+  .cause{flex-basis:calc(50% - 11px)}
+  .checks.grid3{grid-template-columns:repeat(2,1fr)}
+  .lines{grid-template-columns:repeat(2,1fr)}
+  .mile-wrap{grid-template-columns:repeat(2,1fr);row-gap:48px}
+  .timeline .line{display:none}
+}
+@media(max-width:640px){
+  .stats{grid-template-columns:1fr}
+  .types,.checks.grid3,.lines,.fields{grid-template-columns:1fr}
+  .cause{flex-basis:100%}
+  .mile-wrap{grid-template-columns:1fr}
+  .hero{padding-top:calc(var(--bar) + 48px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .js [data-reveal],.wi,.fill,.node,.line i{opacity:1!important;transform:none!important;transition:none!important}
+  .ticker-track,.marq-track,.cycle,.beat,.weak,.ring{animation:none!important}
+  .ring{stroke-dashoffset:0}
+  .weak{opacity:1}
+}
+
+
+/* ---------- NEW: exclusive / calls / guarantee / main reason ---------- */
+.only-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;margin:36px auto 0;text-align:left}
+.only-box{border-radius:var(--r);padding:28px 26px;background:var(--forest-3)}
+.only-box h3{font-size:1.2rem;margin-bottom:14px;color:var(--lime)!important}
+.only-box.no h3{color:#fff!important}
+.only-box li{padding:8px 0 8px 30px;position:relative;font-weight:600;color:var(--on-dark);line-height:1.5}
+.only-box li:before{content:"✓";position:absolute;left:0;top:8px;color:var(--lime);font-weight:800}
+.only-box.no li:before{content:"✕";color:#ff8a7a}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:900px;margin:40px auto 0}
+.call{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:30px 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.call h3{font-size:1.2rem}
+.call .sub{font-size:.9rem;color:var(--muted);margin:0}
+.call-btn{width:72px;height:72px;border-radius:50%;border:0;background:var(--lime);color:var(--forest);font-size:1.7rem;cursor:pointer;box-shadow:0 0 0 8px rgba(255,168,0,.3);transition:transform .2s}
+.call-btn:hover{transform:scale(1.07)}
+.call-bar{width:100%;height:8px;border-radius:8px;background:#F1E6CF;overflow:hidden;cursor:pointer}
+.call-bar i{display:block;height:100%;width:0;background:var(--forest)}
+.call-time{font-size:.85rem;font-weight:700;color:var(--muted)}
+.badge30{display:grid;place-items:center;width:150px;height:150px;border-radius:50%;margin:0 auto 26px;background:var(--lime);color:var(--forest);border:6px double var(--forest);font-weight:800;line-height:1;box-shadow:0 0 0 10px rgba(17,17,17,.12)}
+.badge30 b{display:block;font-size:3.4rem}
+.badge30 span{display:block;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+.reasons{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1060px;margin:36px auto 0}
+.reason{background:var(--forest-3);border-radius:20px;padding:24px 14px;font-weight:800;color:#fff;font-size:1.05rem;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:10px;transition:translate .3s var(--ease)}
+.reason:hover{translate:0 -6px}
+.reason em{font-style:normal;font-size:2rem}
+.story{max-width:640px;margin:0 auto}
+.story p{font-size:1.12rem;max-width:none}
+/* ---------- NEW: read-aloud ---------- */
+.sec{position:relative}
+@media(max-width:980px){.reasons{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.only-grid,.calls{grid-template-columns:1fr}.reasons{grid-template-columns:1fr 1fr}}
+
+/* ---------- brand theme: red / black / amber ---------- */
+.t-yellow{background:#FFF8EA}
+.t-red{background:#FFA800;color:#111}
+.t-red p{color:#1A1A1A}
+.t-red .label{background:#111;color:#FFA800}
+.t-red .statement mark{background:linear-gradient(#fff,#fff) 0 0/0% 100% no-repeat;color:#111}
+.t-red .in mark,.t-red mark.in{background-size:100% 100%}
+.t-red .pull{border-color:#111}
+.t-red .zig p+p:before{background:#111}
+.t-red .btn{background:#111;color:#FFA800;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.t-red .btn:hover{background:#000}
+.t-red .cause,.t-red .type,.t-red .review{background:#fff}
+.t-deep{background:linear-gradient(165deg,#C8101A 0%,#7A0A0E 50%,#1A0505 100%);color:#F3E7E3}
+.t-black{background:#0A0A0A;color:#E8DEDA}
+.t-deep p,.t-black p,.t-deep .lead,.t-black .lead{color:#F3E7E3}
+.t-deep .label{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.t-deep .beat,.t-black .big{color:#FFA800}
+.t-deep .zig p+p:before{background:#FFA800}
+.hero{background:radial-gradient(circle at 50% 0%,#9A0C10 0%,#2A0606 50%,#0A0A0A 100%)}
+.hero h1{color:#fff}
+.hero .lead{color:#F3E7E3}
+.ring{stroke:#FF4B3E}
+.stat:nth-child(2) span{color:#111}
+.order-copy .big{display:inline-block;background:#111;color:#FFD400;padding:.35em .8em .42em;border-radius:16px;font-size:clamp(1.4rem,3.4vw,2.2rem);max-width:none;margin:0 auto 6px}
+.order-copy .not-ready{background:#D62828;color:#fff;border:0;font-weight:700}
+.order-copy .not-ready strong{color:#fff}
+.order-copy .not-ready,.t-red .order-copy p.not-ready{color:#fff}
+.fb-shots{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,24px);max-width:1000px;margin:0 auto;align-items:start}
+.fb-shots img{width:100%;height:auto;border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--rule);background:#fff}
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2281612956030817');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2281612956030817&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<!-- Moving pre-headline / announcement bar -->
+<div class="ticker" role="marquee" aria-label="437+ people have used the Hernia Solution Program — find out if it may be suitable for you">
+  <div class="ticker-track" aria-hidden="true">
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+    <span><i class="dot"></i>437+ people have used the Hernia Solution Program — find out if it may be suitable for you</span>
+  </div>
+</div>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="hero-art" id="art" aria-hidden="true"><svg viewBox="0 0 800 800" id="contours"></svg></div>
+  <div class="shapes" aria-hidden="true"><i class="s s1"></i><i class="s s2"></i><i class="s s3"></i><i class="s s4"></i><i class="s s5"></i></div>
+  
+
+  <div class="wrap hero-inner">
+    <h1 data-split><span class="h1-sub">The #1 reason hernia keeps coming back after surgery</span> <span class="h1-main">How to naturally and permanently clear it using HPS System <span class="days">within 14 to 28 days</span></span></h1>
+
+    <div class="hero-lower">
+      <p class="lead" data-reveal style="--d:3">In the next 57 seconds, you'll understand what makes over 437 people hernia disappears and if you are among people it will work for.</p>
+      <div class="actions" data-reveal style="--d:4">
+        <a href="#hps" class="btn">See how it works</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap stats">
+    <div class="stat" data-reveal><b data-count="437">437</b><span>people have used the Hernia Solution Program</span></div>
+    <div class="stat" data-reveal style="--d:1"><b data-count="3">3</b><span>years of results behind the program</span></div>
+    <div class="stat" data-reveal style="--d:2"><b data-count="57">57</b><span>seconds to understand how it works</span></div>
+  </div>
+</header>
+
+<div class="marq m1" aria-hidden="true" data-items="HPS System|437+ people|3 years of results|Nationwide delivery"><div class="marq-track"></div></div>
+
+
+<section class="sec t-black al-c" data-bg="Exclusive" id="exclusive">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Read this first</span>
+  <h2 class="wide" data-split>This is NOT for everybody. It is only for a few people.</h2>
+  <p class="lead" data-reveal>If you want a quick fix, or you are not ready to follow a programme step by step, please do not go further. This is for people who are serious about dealing with the real problem.</p>
+</div>
+<div class="only-grid" data-reveal>
+  <div class="only-box"><h3>This is for you if…</h3><ul>
+    <li>You had surgery and the hernia came back</li>
+    <li>You have tried products that only gave short relief</li>
+    <li>You are ready to follow the guidance step by step</li></ul></div>
+  <div class="only-box no"><h3>This is NOT for you if…</h3><ul>
+    <li>You want an overnight miracle</li>
+    <li>You will not follow instructions</li>
+    <li>You are only browsing for fun</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-c" data-bg="Calls" id="calls">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Real voices</span>
+  <h2 data-split>Listen to what previous customers are saying</h2>
+</div>
+<div class="calls">
+  <div class="call" data-reveal>
+    <h3>Customer call #1</h3><p class="sub">Tap to listen</p>
+    <audio preload="none" src="call-1.m4a"></audio>
+    <button class="call-btn" type="button" aria-label="Play customer call 1">▶</button>
+    <div class="call-bar"><i></i></div><span class="call-time">0:00</span>
+  </div>
+  <div class="call" data-reveal style="--d:2">
+    <h3>Customer call #2</h3><p class="sub">Tap to listen</p>
+    <audio preload="none" src="call-2.m4a"></audio>
+    <button class="call-btn" type="button" aria-label="Play customer call 2">▶</button>
+    <div class="call-bar"><i></i></div><span class="call-time">0:00</span>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="sec t-white al-c" data-bg="Facebook" id="facebook">
+<div class="wrap">
+  <span class="label" data-reveal>Seen on Facebook</span>
+  <h2 class="wide" data-split>People testifying on Facebook that their hernia came back after surgery</h2>
+  <div class="fb-shots" data-reveal>
+    <img src="images/img-01.webp" width="800" height="571" loading="lazy" decoding="async" alt="Facebook comments: a man says he had surgery before but the hernia still comes back">
+    <img src="images/img-02.webp" width="800" height="655" loading="lazy" decoding="async" alt="Facebook comments: a man says the hernia came back one year after his first surgery">
+  </div>
+</div>
+</section>
+
+<section class="sec t-deep al-c" data-bg="Main reason" id="main-reason">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>The main reason</span>
+  <h2 class="wide" data-split>The main reason why hernia comes back after surgery</h2>
+</div>
+<div class="story" data-reveal>
+  <p>Let me tell you about a man called Mr. Bala.</p>
+  <p>Mr. Bala loved corn. He ate it every chance he got, and he never stopped. Soon, he started coughing. Again and again. His wife begged him to go to the hospital. His siblings said the same. He refused.</p>
+  <p>Instead, he walked to the nearest pharmacy close to his house in Olorunsogo, Ibadan. The pharmacist gave him a cough syrup, and he started using it.</p>
+  <p>Four days later, the cough was gone. Mr. Bala was happy. And what did he do? He went straight back to his corn.</p>
+  <p>Do you think the cough stayed away?</p>
+</div>
+<p class="big beat" data-reveal style="margin-top:36px">The syrup stopped the cough. It never removed the cause.</p>
+<div class="story" data-reveal>
+  <p>This is exactly how most people treat hernia.</p>
+  <p>They do the surgery, and the bulge goes away. But they return to the very things that caused it in the first place. So the hernia comes back.</p>
+  <p>And that is why you have tried so many products in the past without any real result. They only quiet the problem for a while, while the cause is still there.</p>
+</div>
+<p class="lead" data-reveal style="margin-top:28px">Here are the things that cause it, and keep feeding it:</p>
+<div class="reasons" data-reveal>
+  <div class="reason"><em>🏥</em>Going through surgery</div>
+  <div class="reason"><em>⛏️</em>Hard labour work</div>
+  <div class="reason"><em>🏋️</em>Lifting heavy loads</div>
+  <div class="reason"><em>⏳</em>Fasting, including intermittent fasting</div>
+  <div class="reason"><em>📢</em>Shouting and raising your voice</div>
+</div>
+<p class="strong" data-reveal style="margin-top:36px">Until the pressure inside is dealt with, the bulge keeps finding a way back.</p>
+</div>
+</section>
+
+<section class="sec t-deep al-c" data-bg="Problem">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>The problem</span>
+  <h2 class="wide" data-split>Before we go any further, let me explain what is actually happening inside your body.</h2>
+</div>
+<div class="fig lg gap" data-reveal><img src="images/img-03.webp" width="632" height="194" loading="lazy" decoding="async" alt="Types of hernia: inguinal, incisional, hiatal, femoral and umbilical"></div>
+<div class="fig md" data-reveal><img src="images/img-04.webp" width="632" height="354" loading="lazy" decoding="async" alt="Types of abdominal hernias: epigastric, incisional, umbilical, inguinal, femoral"></div>
+</div>
+</section>
+
+<section class="sec t-yellow al-l" data-bg="Types" id="types">
+<div class="wrap">
+<div class="narrow">
+  <h2 data-split>First: what type of hernia do you have?</h2>
+  <p data-reveal>Not every hernia is the same.</p>
+  <p data-reveal>The location of the weakness determines the type of hernia — and understanding the difference matters.</p>
+</div>
+<div class="types mid">
+  <div class="type" data-reveal><h3>Groin</h3><p>Inguinal / groin area</p></div>
+  <div class="type" data-reveal style="--d:1"><h3>Navel / belly button</h3><p>Umbilical area</p></div>
+  <div class="type" data-reveal style="--d:2"><h3>Upper abdomen</h3><p>Upper abdominal area</p></div>
+  <div class="type" data-reveal style="--d:3"><h3>Other</h3><p>Other abdominal locations</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-c" data-bg="Notice">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>What you may notice</span>
+  <div class="pull" data-reveal style="margin-top:0">
+    <p>"When I sleep, my hernia disappears..."</p>
+    <p>"But 30 mins after I wake up and start working, it comes back."</p>
+  </div>
+</div>
+<div class="fig md" data-reveal><img src="images/img-05.webp" width="800" height="319" loading="lazy" decoding="async" alt="Abdomen showing a hernia bulge, marked with red arrows"></div>
+</div>
+</section>
+
+<section class="sec t-white al-r" data-bg="Bulge">
+<div class="wrap">
+<div class="zig">
+  <p data-reveal>If you've experienced this, you're not imagining it.</p>
+  <p data-reveal>A hernia can become more noticeable when you're standing, coughing, straining or lifting.</p>
+  <p data-reveal>And when you lie down and relax, the bulge may become smaller or disappear temporarily.</p>
+  <p data-reveal>That's because a hernia is related to tissue pushing through a weakened area of the abdominal wall.</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-black al-c" data-bg="Important">
+<div class="wrap">
+<div class="narrow">
+  <p class="big" data-reveal>The important thing is this:</p>
+  <h2 data-split style="margin-top:20px">A bulge disappearing temporarily does NOT necessarily mean the underlying hernia has disappeared.</h2>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-c" data-bg="Signs">
+<div class="wrap">
+<div class="narrow">
+  <p class="lead" data-reveal>Some people have little or no pain.<br>Others experience:</p>
+  <ul class="lines">
+    <li data-reveal style="--d:0">Pressure.</li>
+    <li data-reveal style="--d:1">Burning.</li>
+    <li data-reveal style="--d:2">Dragging.</li>
+    <li data-reveal style="--d:3">Aching.</li>
+    <li data-reveal style="--d:4">Pain while lifting.</li>
+    <li data-reveal style="--d:5">Discomfort after standing for long periods.</li>
+  </ul>
+  <p data-reveal>And in some cases, the hernia gradually becomes larger.</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-l" data-bg="Cause">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Understanding the cause</span>
+  <h2 data-split>You didn't "cause" your hernia by yourself.</h2>
+  <p class="lead" data-reveal>Here's what can happen inside</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-deep al-r" data-bg="Wall">
+<div class="wrap">
+<h3 class="sub" data-reveal>The abdominal wall</h3>
+<div class="zig wall">
+  <p data-reveal>Your abdominal wall normally acts like a strong protective layer around the structures inside your abdomen.</p>
+  <p data-reveal>But when an area becomes weak, abdominal tissue can push through that weak point.</p>
+  <p data-reveal>Depending on the type and location, the protruding material may include intestine, fatty tissue or other abdominal contents.</p>
+  <p data-reveal>Think of it like pressure pushing against a weakened section of a wall.</p>
+  <p data-reveal>The pressure doesn't necessarily create the entire problem by itself.</p>
+  <p data-reveal>There can already be a vulnerable area in the abdominal wall.</p>
+  <p data-reveal>Then repeated pressure can make the bulge more noticeable.</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-c" data-bg="Factors">
+<div class="wrap">
+<div class="fig sm" data-reveal><img src="images/img-06.webp" width="550" height="516" loading="lazy" decoding="async" alt="Hernia anatomy: skin, fat, muscle, intestine"></div>
+<div class="narrow">
+  <p class="lead" data-reveal>Factors associated with abdominal/groin hernias include:</p>
+</div>
+<div class="causes">
+  <div class="cause" data-reveal><h3>Heavy lifting</h3><p>Repeated heavy lifting can increase pressure inside the abdomen.</p></div>
+  <div class="cause" data-reveal style="--d:1"><h3>Prolonged straining</h3><p>Straining during bowel movements or urination can increase abdominal pressure.</p></div>
+  <div class="cause" data-reveal style="--d:2"><h3>Chronic coughing</h3><p>Repeated coughing creates repeated increases in abdominal pressure.</p></div>
+  <div class="cause" data-reveal><h3>Long periods of standing or walking</h3><p>For some people, prolonged periods on their feet can make symptoms more noticeable.</p></div>
+  <div class="cause" data-reveal style="--d:1"><h3>Constipation</h3><p>Repeated straining to pass stool can increase pressure on the abdominal wall.</p></div>
+  <div class="cause" data-reveal style="--d:2"><h3>Excess body weight</h3><p>Additional abdominal pressure can contribute to the strain placed on the abdominal wall.</p></div>
+  <div class="cause" data-reveal><h3>Age and connective-tissue strength</h3><p>Some people have naturally weaker connective tissue or develop weakening with age.</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-c" data-bg="Not you">
+<div class="wrap">
+<div class="narrow">
+  <p data-reveal>So if you developed a hernia after years of physical work...</p>
+  <p class="statement" data-reveal style="margin-top:18px"><mark>It doesn't mean you did something wrong.</mark></p>
+  <p data-reveal>It means there may be several contributing factors involved.</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-deep al-l" data-bg="Recurrence">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Recurrence</span>
+  <h2 data-split>"I already had surgery."</h2>
+  <h2 data-split style="margin-top:-14px">"Why did the bulge come back?"</h2>
+  <p data-reveal>If you've experienced a recurrence after surgery, don't automatically blame yourself.</p>
+  <p data-reveal>Doing the cause of operation, what the surgeon simply do it that the internal organ that comes to the closest layer of the skin ( the internal organ most of the time is intestine) is been pushed back to its place and the hole cause by this organ is been stitched back</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-c" data-bg="Remember">
+<div class="wrap">
+<div class="fig lg" data-reveal><img src="images/img-07.webp" width="800" height="377" loading="lazy" decoding="async" alt="Typical hernia compared with repair using mesh"></div>
+<div class="narrow">
+  <p data-reveal>You need to remember that this internal organ was able to push forward because it has gain weight and size ( inflammation) by the internal pressure in your body system cause by stress ( lifting heavy load, working for long hours and the rest )</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-deep al-c" data-bg="Pressure">
+<div class="wrap">
+<div class="narrow">
+  <h2 data-split style="margin-bottom:34px">When the internal pressure is not regularised which is the root problem, what do you expect to happen?</h2>
+  <p class="big beat" data-reveal>The hernia will come back right ?</p>
+  <p data-reveal>Good 👍, I like as you are responding to the message</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-c" data-bg="HPS">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>The solution</span>
+  <h2 class="wide" data-split>Now let's talk about the Hernia Solution Program of HPS systems</h2>
+  <div class="hps-def" data-reveal>HPS systems simply means <b>Homeostatic Pressure Regulator</b></div>
+  <p class="strong" data-reveal style="margin-top:36px">And it will do Only 3 things for you</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-l step-sec" data-bg="One">
+<div class="wrap">
+<div class="step-grid">
+  <div class="big-n" data-reveal aria-hidden="true">1</div>
+  <div><h3 class="step-h" data-reveal>It will Regulate your body internal pressure</h3><p data-reveal>You see this is the root cause, once it is regulated your problem has been reduced more than 50%</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec t-deep al-r step-sec" data-bg="Two">
+<div class="wrap">
+<div class="step-grid">
+  <div class="big-n" data-reveal aria-hidden="true">2</div>
+  <div><h3 class="step-h" data-reveal>The internal Organ that has gain weight and increase in size</h3><p data-reveal>will go back to it's weight and size by the process of anti inflammation</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-c step-sec" data-bg="Three">
+<div class="wrap">
+<div class="step-grid">
+  <div class="big-n" data-reveal aria-hidden="true">3</div>
+  <div><h3 class="step-h" data-reveal>The hole that is been caused by this internal organ</h3><p data-reveal>will be healed by anti oxidative present In the product below</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec t-white al-c" data-bg="Formula">
+<div class="wrap">
+<div class="narrow">
+  <p class="big" data-reveal>The HERNIA SOLUTION FORMULA is presented as a traditional/herbal wellness product accompanied by guidance on diet, daily habits and supportive care.</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-deep al-l" data-bg="Support" id="how">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Support</span>
+  <h2 class="wide" data-split>Our staff is going to take you through the journey.</h2>
+  <p data-reveal>Apart from what you will get in the above product there are some some certain, activity that can increase your internal pressure naturally but our staff is going to take you through the journey by giving you structured guidance around:</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-c" data-bg="Guidance">
+<div class="wrap">
+<ul class="checks grid3">
+  <li data-reveal style="--d:0"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>What to eat</li>
+  <li data-reveal style="--d:1"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Foods to reduce</li>
+  <li data-reveal style="--d:2"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Foods that can support regular bowel movements</li>
+  <li data-reveal style="--d:0"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Managing constipation and straining</li>
+  <li data-reveal style="--d:1"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Everyday activity</li>
+  <li data-reveal style="--d:2"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Lifting habits</li>
+  <li data-reveal style="--d:0"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Rest and recovery</li>
+  <li data-reveal style="--d:1"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Tracking changes in symptoms</li>
+  <li data-reveal style="--d:2"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>When professional medical evaluation is necessary</li>
+</ul>
+</div>
+</section>
+
+<section class="sec t-deep al-r" data-bg="Timeline">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Timeline</span>
+  <h2 class="wide" data-split>How long it usually takes our past customers to heal</h2>
+  <p class="lead" data-reveal>Here is the honest answer: based on 437 people that have used the hernia solution in the last 3 years</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-c" data-bg="Days">
+<div class="wrap">
+<div class="chart">
+  <div class="bar-row" data-bar>
+    <strong>Your hernia is less than 1 year old and still small</strong><span>It usually takes 14 days to 28 days to heal.</span>
+    <div class="track"><i class="fill" style="left:0;width:31.1%"></i></div>
+  </div>
+  <div class="bar-row" data-bar>
+    <strong>Your hernia is between 1 year and 3 years old</strong><span>It usually takes about 45 days to heal.</span>
+    <div class="track"><i class="fill" style="left:0;width:50%"></i></div>
+  </div>
+  <div class="bar-row" data-bar>
+    <strong>Your hernia is more than 3 years old</strong><span>It usually takes 60 days to 80 days to heal.</span>
+    <div class="track"><i class="fill" style="left:0;width:88.9%"></i></div>
+  </div>
+  <div class="bar-row odd" data-bar>
+    <strong>Want your hernia gone in 7 days?</strong><span>That is pure magic, and we don't do that here.</span>
+    <div class="track"><i class="fill" style="left:0;width:7.8%"></i></div>
+  </div>
+  <div class="axis" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90 days</span></div>
+</div>
+<div class="narrow" style="margin-top:56px">
+  <p data-reveal>We are not doing magic here. But Almighty God has used our product to do a miracle in the life of 437 people in the past 3 years.</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-black al-c" data-bg="Cost" id="cost">
+<div class="wrap">
+  <span class="label" data-reveal>Compare the cost</span>
+  <h2 class="wide" data-split>Surgery can cost around ₦150,000 to ₦300,000</h2>
+  <p class="strong" data-reveal>That is the amount many people spend just to go through surgery and heal completely.</p>
+  <p class="big" data-reveal>But there is a solution that costs far less than that</p>
+  <p data-reveal>One that works to shrink your hernia naturally, without the high cost of surgery.</p>
+</div>
+</section>
+
+<div class="marq m2" aria-hidden="true" data-items="Hernia Solution Formula|Regulate the pressure|Heal from within|Guided by our staff"><div class="marq-track"></div></div>
+
+<section class="sec t-white al-c" data-bg="Formula" id="product">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>The product</span>
+  <h2 data-split>The Hernia Solution Formula</h2>
+</div>
+<div class="photo" data-reveal><img src="images/img-08.webp" width="800" height="1067" loading="lazy" decoding="async" alt="Hernia Solution Formula bottles"></div>
+</div>
+</section>
+
+<section class="sec t-deep al-c" data-bg="Price" id="price">
+<div class="wrap">
+<div class="narrow">
+  <div class="product-name" data-reveal>Hernia Solution Formula</div>
+  <p data-reveal>A traditional/herbal wellness product accompanied by lifestyle and dietary guidance.</p>
+  <div class="price-label" data-reveal>Current program price</div>
+  <div class="price-block" data-reveal><span class="was">₦50,000</span><span class="now">₦43,500</span></div>
+  <div data-reveal><a class="btn" href="#order">Get the Hernia Solution</a></div>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-l" data-bg="Receive">
+<div class="wrap">
+<div class="narrow">
+  <h3 class="sub" data-reveal>What you receive</h3>
+  <ul class="checks">
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>HERNIA SOLUTION FORMULA</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Supporting herbal preparation</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Usage instructions</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Dietary guidance</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Lifestyle guidance</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Customer support</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Follow-up guidance</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="sec t-deep al-r" data-bg="Delivery">
+<div class="wrap">
+<div class="narrow">
+  <h3 class="sub" data-reveal>Delivery</h3>
+  <ul class="checks">
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Nationwide delivery across Nigeria</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Discreet packaging</li>
+  <li data-reveal><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg>Payment options available according to current delivery policy</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-c" data-bg="Reviews">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Customer experience</span>
+  <h2 data-split>What other customers have said</h2>
+</div>
+<div class="reviews">
+  <figure class="review" data-reveal>
+    <h3>Customer experience #1</h3>
+    <div class="stars" aria-label="5 stars">★★★★★</div>
+    <blockquote>"After two surgeries in three years I had completely given up hope. A friend convinced me to try the Hernia Solution Formula. Within weeks I started noticing real change. The bulge is completely gone. No pain. I wish I had found this years ago."</blockquote>
+    <div class="who"><span class="av" aria-hidden="true">E</span><cite>Emmanuel O.<small>Lagos</small></cite></div>
+  </figure>
+  <figure class="review" data-reveal style="--d:2">
+    <h3>Customer experience #2</h3>
+    <div class="stars" aria-label="5 stars">★★★★★</div>
+    <blockquote>"I was afraid of surgery so I kept buying herbal products. Nothing ever worked. My wife found this formula. I am glad she did. My hernia has not returned in over a year. I move freely, I sleep well, and I finally feel like myself again."</blockquote>
+    <div class="who"><span class="av" aria-hidden="true">A</span><cite>Adekunle B.<small>Abuja</small></cite></div>
+  </figure>
+  <figure class="review" data-reveal style="--d:4">
+    <h3>Customer experience #3</h3>
+    <div class="stars" aria-label="5 stars">★★★★★</div>
+    <blockquote>"They delivered it to my house and I paid only when I received it. That alone gave me confidence. Three months later — my hernia is completely gone. The level of care from this team is unlike anything I experienced from any doctor before."</blockquote>
+    <div class="who"><span class="av" aria-hidden="true">M</span><cite>Mrs. Chinyere A.<small>Enugu</small></cite></div>
+  </figure>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-r" data-bg="Early">
+<div class="wrap">
+<div class="narrow">
+  <span class="label" data-reveal>Important</span>
+  <h2 class="wide" data-split>Don't wait until a small problem becomes a bigger one</h2>
+  <p data-reveal>A hernia can become larger over time, and some hernias can develop serious complications.</p>
+  <p data-reveal>That doesn't mean every hernia is an emergency.</p>
+  <p data-reveal>But it does mean you shouldn't ignore a persistent or enlarging bulge.</p>
+  <p data-reveal>If you're unsure what type of hernia you have, getting an appropriate medical assessment is an important first step.</p>
+  <p class="note" data-reveal>This is example of what happened if hernia is not treated withing 5 years ( Your own may not be upto this)</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-deep al-c" data-bg="Years">
+<div class="wrap">
+<div class="timeline" data-timeline>
+  <div class="line"><i></i></div>
+  <div class="mile-wrap">
+    <div class="mile" style="--i:0;--s:10px">
+      <i class="node" style="width:10px;height:10px"></i>
+      <div class="shot"><img src="images/img-09.webp" width="454" height="630" loading="lazy" decoding="async" alt="Hernia at 6 months"></div>
+      <strong>6 months</strong>
+    </div>
+    <div class="mile" style="--i:1;--s:16px">
+      <i class="node" style="width:16px;height:16px"></i>
+      <div class="shot"><img src="images/img-10.webp" width="480" height="408" loading="lazy" decoding="async" alt="Hernia at 1 year 5 months"></div>
+      <strong>1yr 5 months</strong>
+    </div>
+    <div class="mile" style="--i:2;--s:24px">
+      <i class="node" style="width:24px;height:24px"></i>
+      <div class="shot"><img src="images/img-11.webp" width="356" height="571" loading="lazy" decoding="async" alt="Hernia after 4 years 6 months"></div>
+      <strong>4 years 6 months</strong>
+    </div>
+    <div class="mile" style="--i:3;--s:34px">
+      <i class="node" style="width:34px;height:34px"></i>
+      <div class="shot"><img src="images/img-12.webp" width="675" height="900" loading="lazy" decoding="async" alt="Hernia after 7 years 9 months"></div>
+      <strong>7 years 9 months</strong>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="sec t-red al-l" data-bg="Order" id="order">
+<div class="wrap">
+<div class="narrow order-copy">
+  <span class="label" data-reveal>Get started</span>
+  <h2 data-split>Limited weekly availability</h2>
+  <p data-reveal>To maintain our customer-support and delivery process, we accept only a limited number of new orders during each weekly dispatch cycle.</p>
+  <p class="strong" data-reveal>If you have already decided that you want to Get the HERNIA SOLUTION:</p>
+  <p class="big" data-reveal>Complete the form below</p>
+  <p class="not-ready" data-reveal><strong>Please note:</strong> if you are not available or not ready right now, do not fill this form.</p>
+</div>
+</div>
+</section>
+
+<section class="sec t-yellow al-c" data-bg="Form">
+<div class="wrap">
+<form id="orderForm" data-reveal novalidate>
+  <div class="fields">
+    <div class="f"><label for="n">Full name</label><input id="n" type="text" required placeholder="Enter your full name"></div>
+    <div class="f"><label for="p1">Phone</label><input id="p1" type="tel" required placeholder="Enter your phone number"></div>
+    <div class="f"><label for="p2">Alternative phone</label><input id="p2" type="tel" placeholder="Optional, if you have another phone"></div>
+    <div class="f"><label for="w">WhatsApp number</label><input id="w" type="tel" placeholder="WhatsApp number"></div>
+    <div class="f"><label for="s">State</label>
+      <select id="s" required><option value="">Select your state</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT Abuja</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select>
+    </div>
+    <div class="f"><label for="c">City / town</label><input id="c" type="text" placeholder="Enter your city"></div>
+    <div class="f full"><label for="a">Delivery address</label><input id="a" type="text" placeholder="Enter your delivery address"></div>
+    <div class="f full"><span class="lab">How long have you had the hernia?</span>
+      <div class="choices">
+        <label><input type="radio" name="duration"><span>Less than 3 months</span></label>
+        <label><input type="radio" name="duration"><span>3–6 months</span></label>
+        <label><input type="radio" name="duration"><span>6 months–1 year</span></label>
+        <label><input type="radio" name="duration"><span>1–3 years</span></label>
+        <label><input type="radio" name="duration"><span>More than 3 years</span></label>
+        <label><input type="radio" name="duration"><span>I'm not sure</span></label>
+      </div>
+    </div>
+    <div class="f full"><span class="lab">Have you had hernia surgery before?</span>
+      <div class="choices">
+        <label><input type="radio" name="surgery"><span>Yes</span></label>
+        <label><input type="radio" name="surgery"><span>No</span></label>
+      </div>
+    </div>
+    <div class="f full"><span class="lab">Where is your hernia located?</span>
+      <div class="choices">
+        <label><input type="radio" name="location"><span>Groin</span></label>
+        <label><input type="radio" name="location"><span>Navel / belly button</span></label>
+        <label><input type="radio" name="location"><span>Upper abdomen</span></label>
+      </div>
+    </div>
+    <div class="f full"><label for="m">Anything else you would like us to know?</label><textarea id="m" placeholder="Optional"></textarea></div>
+    <div class="f full"><button class="btn submit" type="submit">Complete order request</button></div>
+  </div>
+  <input type="text" id="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+  <p id="success" class="success" role="status" aria-live="polite"></p>
+</form>
+</div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>WhatsApp support</b> &nbsp; +234 707 386 3607</p>
+    <p>© 2026 Hernia Solution</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var cg = document.querySelector('.hero h1');
+  var hero = document.querySelector('.hero');
+
+
+  /* ---------- Hero contours ---------- */
+  var svg = document.getElementById('contours'), NS = 'http://www.w3.org/2000/svg';
+  var theta0 = -0.7, weakPt = null;
+  for (var k = 0; k < 15; k++){
+    var base = 40 + k * 24, pts = [], N = 160;
+    for (var i = 0; i <= N; i++){
+      var t = i / N * Math.PI * 2;
+      var d = Math.atan2(Math.sin(t - theta0), Math.cos(t - theta0));
+      var bump = 0.16 * Math.exp(-(d * d) / 0.14) * (1 - base / 400);
+      var r = base * (1 + 0.045 * Math.sin(3 * t + k * .6) + 0.028 * Math.sin(5 * t - k * .8) + bump);
+      var x = 400 + r * Math.cos(t), y = 400 + r * Math.sin(t);
+      pts.push((i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1));
+      if (k === 3 && Math.abs(d) < 0.02 && !weakPt) weakPt = [x, y];
+    }
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', pts.join('') + 'Z'); p.setAttribute('class', 'ring'); p.setAttribute('pathLength', '1');
+    p.setAttribute('style', '--i:' + k + ';opacity:' + (0.42 - k * 0.022).toFixed(2));
+    svg.appendChild(p);
+  }
+  if (weakPt){
+    var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', weakPt[0]); c.setAttribute('cy', weakPt[1]); c.setAttribute('r', 7); c.setAttribute('class', 'weak');
+    svg.appendChild(c);
+  }
+
+  /* ---------- Split h2 into masked words ---------- */
+  function split(el){
+    var idx = 0;
+    el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+    (function walk(node){
+      Array.prototype.slice.call(node.childNodes).forEach(function(n){
+        if (n.nodeType === 3){
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function(part){
+            if (!part) return;
+            if (/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+            var wi = document.createElement('span'); wi.className = 'wi';
+            wi.style.setProperty('--k', Math.min(idx++, 22)); wi.textContent = part;
+            w.appendChild(wi); frag.appendChild(w);
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1){ walk(n); }
+      });
+    })(el);
+    /* first ~55% of the words in Anton, the tail in Playfair Display */
+    var ws = el.querySelectorAll('.wi'), n = ws.length, cut = n <= 1 ? n : Math.ceil(n * .55);
+    Array.prototype.forEach.call(ws, function(w, i){ w.classList.add(i >= cut ? 'pf' : 'an'); });
+  }
+  document.querySelectorAll('[data-split]').forEach(split);
+  var FX = ['rise', 'slide', 'zoom', 'drop'];
+  document.querySelectorAll('[data-split]').forEach(function(el, i){
+    el.classList.add('fx-' + (el.closest('.hero') ? 'rise' : FX[i % FX.length]));
+    el.setAttribute('data-from', el.closest('.al-r') ? 'r' : 'l');
+  });
+
+  /* ---------- Sub-headings: Anton first half, Playfair at the end ---------- */
+  document.querySelectorAll('h3, .product-name, .bar-row strong, .mile strong').forEach(function(el){
+    var words = el.textContent.trim().split(/\s+/), n = words.length, cut = n <= 1 ? n : Math.ceil(n * .5);
+    el.textContent = '';
+    words.forEach(function(w, i){
+      if (i) el.appendChild(document.createTextNode(' '));
+      var sp = document.createElement('span'); sp.className = i >= cut ? 'pf' : 'an'; sp.textContent = w; el.appendChild(sp);
+    });
+  });
+  var bgSecs = document.querySelectorAll('.sec[data-bg]');
+
+  /* ---------- Reveal on scroll ---------- */
+  var targets = document.querySelectorAll('[data-reveal],[data-split],[data-bar],[data-timeline]');
+  function show(el){
+    el.classList.add('in');
+    if (el.hasAttribute('data-bar')) el.querySelector('.fill').classList.add('in');
+  }
+  if (reduce || !('IntersectionObserver' in window)){
+    targets.forEach(show);
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ show(e.target); io.unobserve(e.target); } });
+    }, { threshold: .18, rootMargin: '0px 0px -6% 0px' });
+    targets.forEach(function(t){ io.observe(t); });
+  }
+
+  /* ---------- Counters ---------- */
+  var counters = document.querySelectorAll('[data-count]');
+  function runCount(el){
+    var end = +el.getAttribute('data-count'), t0 = null, dur = 1600;
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(end * e);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if (!reduce && 'IntersectionObserver' in window){
+    counters.forEach(function(c){ c.textContent = '0'; });
+    var co = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ runCount(e.target); co.unobserve(e.target); } });
+    }, { threshold: .6 });
+    counters.forEach(function(c){ co.observe(c); });
+  }
+
+  /* ---------- Scroll-linked: progress, nav, parallax ---------- */
+  var bar = document.getElementById('bar'), nav = document.getElementById('nav'),
+      art = document.getElementById('art'), ticking = false;
+  function frame(){
+    var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
+    if (!reduce && y < window.innerHeight * 1.4){
+      art.style.transform = 'translate(calc(-50% + var(--mx,0px)),calc(-50% + var(--my,0px) + ' + (y * .18).toFixed(1) + 'px)) rotate(' + (y * .02).toFixed(2) + 'deg)';
+    }
+    if (!reduce){
+      var vh = window.innerHeight;
+      Array.prototype.forEach.call(bgSecs, function(sc, i){
+        var r = sc.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        sc.style.setProperty('--sx', (((r.top + r.height / 2 - vh / 2) * (i % 2 ? -.8 : .8)) - 160).toFixed(0));
+      });
+    }
+    marq2(y);
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  /* ---------- Marquees: build, and link the second one to scroll ---------- */
+  var m2track = null, m2half = 0;
+  document.querySelectorAll('.marq').forEach(function(m){
+    var items = m.getAttribute('data-items').split('|'), t = m.querySelector('.marq-track');
+    function group(){
+      var g = document.createElement('div'); g.className = 'marq-group';
+      for (var r = 0; r < 3; r++) items.forEach(function(it){ var sp = document.createElement('span'); sp.textContent = it; g.appendChild(sp); });
+      return g;
+    }
+    t.appendChild(group()); t.appendChild(group());
+    if (m.classList.contains('m2')) m2track = t;
+  });
+  function marq2(y){
+    if (!m2track || reduce) return;
+    if (!m2half) m2half = m2track.scrollWidth / 2;
+    m2track.style.transform = 'translateX(' + (((y * .6) % m2half) - m2half).toFixed(1) + 'px)';
+  }
+  window.addEventListener('resize', function(){ m2half = 0; });
+
+  /* ---------- Hero contours follow the pointer ---------- */
+  if (!reduce && window.matchMedia('(pointer:fine)').matches){
+    hero.addEventListener('pointermove', function(e){
+      var hr = hero.getBoundingClientRect();
+      art.style.setProperty('--mx', ((e.clientX - hr.left) / hr.width - .5) * 40 + 'px');
+      art.style.setProperty('--my', ((e.clientY - hr.top) / hr.height - .5) * 30 + 'px');
+      frame();
+    });
+  }
+  frame();
+
+  /* ---------- Demo form ---------- */
+  var OWNER_WA = '2347073863607';   /* 07073863607 – orders are sent to this WhatsApp */
+  var ORDER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgw8A4ljgAg6lChwSQDpZ-M2gzqBjXzAv9P-eZ7SVAKS0DoZn0US29SJucK6A4rm72g/exec';   /* Google Sheet (Apps Script) */
+
+  (function(){
+    var form = document.getElementById('orderForm'), msg = document.getElementById('success');
+    var btn = form.querySelector('button[type=submit]'), btnText = btn.textContent, sending = false;
+
+    function cookie(n){ var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+    function val(id){ var el = document.getElementById(id); return el ? (el.value || '').trim() : ''; }
+    function radio(name){
+      var r = form.querySelector('input[name="' + name + '"]:checked');
+      return r ? r.parentNode.querySelector('span').textContent.trim() : '';
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      if (sending) return;
+      if (val('hp')) return;                                   /* bot trap */
+
+      /* Visible validation (the browser's own pop-up is easy to miss) */
+      var missing = [];
+      if (!val('n')) missing.push(['n', 'full name']);
+      if (val('p1').replace(/\D/g, '').length < 7) missing.push(['p1', 'a valid phone number']);
+      if (!val('s')) missing.push(['s', 'your state']);
+      ['n', 'p1', 's'].forEach(function(id){ document.getElementById(id).style.borderColor = ''; });
+      if (missing.length){
+        missing.forEach(function(m){ document.getElementById(m[0]).style.borderColor = '#D84B22'; });
+        msg.textContent = 'Please enter ' + missing.map(function(m){ return m[1]; }).join(', ') + ' to continue.';
+        msg.style.display = 'block'; msg.style.background = '#FDE3E1'; msg.style.color = '#9E0710';
+        var f = document.getElementById(missing[0][0]);
+        f.scrollIntoView({ behavior:'smooth', block:'center' }); f.focus({ preventScroll:true });
+        return;
+      }
+      sending = true; btn.disabled = true; btn.textContent = 'Opening WhatsApp…';
+
+      var ref = 'HS' + Date.now().toString(36).toUpperCase();
+      var data = {
+        name: val('n'), phone: val('p1'), altPhone: val('p2'), whatsapp: val('w'),
+        state: val('s'), city: val('c'), address: val('a'),
+        duration: radio('duration'), surgery: radio('surgery'), location: radio('location'),
+        notes: val('m')
+      };
+
+      var lines = [
+        '🛒 *NEW ORDER REQUEST*',
+        'Ref: ' + ref,
+        '',
+        '👤 Name: ' + data.name,
+        '📞 Phone: ' + data.phone + (data.altPhone ? ' / ' + data.altPhone : ''),
+        '💬 WhatsApp: ' + (data.whatsapp || 'same as phone'),
+        '📍 Address: ' + data.address + ', ' + data.city + ', ' + data.state,
+        '',
+        'Hernia duration: ' + (data.duration || '-'),
+        'Surgery before: ' + (data.surgery || '-'),
+        'Hernia location: ' + (data.location || '-'),
+        'Note: ' + (data.notes || '-'),
+        '',
+        '💰 Hernia Solution Formula – ₦43,500'
+      ];
+      var link = 'https://wa.me/' + OWNER_WA + '?text=' + encodeURIComponent(lines.join('\n'));
+
+      /* Mark a successfully validated order request before handing over to WhatsApp. */
+      form.dispatchEvent(new CustomEvent('order:saved', { detail:{ ref:ref } }));
+
+      msg.innerHTML = '';
+      msg.appendChild(document.createTextNode('Thank you, ' + (data.name.split(' ')[0] || '') + '! Your order request is ready. If WhatsApp does not open automatically, '));
+      var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = 'tap here to send it'; a.style.textDecoration = 'underline'; a.style.fontWeight = '700';
+      a.addEventListener('click', function () {
+        form.dispatchEvent(new CustomEvent('order:whatsapp'));
+      });
+      msg.appendChild(a); msg.appendChild(document.createTextNode('.'));
+      msg.style.display = 'block'; msg.style.background = ''; msg.style.color = '';
+
+      /* Save the order to the Google Sheet (never blocks the WhatsApp hand-over) */
+      var q = new URLSearchParams(location.search);
+      var payload = {
+        name:data.name, phone:data.phone, altPhone:data.altPhone, whatsapp:data.whatsapp,
+        state:data.state, city:data.city, address:data.address,
+        duration:data.duration, surgery:data.surgery, location:data.location, notes:data.notes,
+        product:'Hernia Solution Formula', price:43500, currency:'NGN',
+        page:location.href.split('#')[0],
+        source:q.get('utm_source') || '', medium:q.get('utm_medium') || '', campaign:q.get('utm_campaign') || '',
+        adset:q.get('utm_content') || '', fbp:cookie('_fbp'), fbc:cookie('_fbc')
+      };
+      var saved;
+      try {
+        saved = fetch(ORDER_ENDPOINT, {
+          method:'POST', mode:'no-cors', keepalive:true,
+          headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+          body:JSON.stringify(payload)
+        }).catch(function(){});
+      } catch (err) { saved = Promise.resolve(); }
+      var wait = new Promise(function(r){ setTimeout(r, 1800); });   /* max wait so the customer is never stuck */
+      Promise.race([saved, wait]).then(function(){
+        return new Promise(function(r){ setTimeout(r, 400); });      /* lets the pixel event leave */
+      }).then(function(){
+        form.dispatchEvent(new CustomEvent('order:whatsapp'));
+        window.location.href = link;
+      });
+      setTimeout(function(){ sending = false; btn.disabled = false; btn.textContent = btnText; }, 4000);
+    });
+  })();
+})();
+</script>
+<script>
+/* ===== Meta Pixel events — Pixel ID 2281612956030817 ===== */
+(function () {
+  if (typeof window.fbq !== 'function') return;
+
+  var sent = Object.create(null);
+
+  function once(key, callback) {
+    if (sent[key]) return;
+    sent[key] = true;
+    callback();
+  }
+
+  function eventId(prefix) {
+    return prefix + '_' + Date.now() + '_' +
+      Math.random().toString(36).slice(2, 10);
+  }
+
+  /*
+   * ViewContent: the product information section becomes visible.
+   * No health answers, symptoms, contact details, or delivery data are sent.
+   */
+  var productSection = document.getElementById('product');
+  if (productSection) {
+    if ('IntersectionObserver' in window) {
+      var productObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            once('view_content', function () {
+              fbq('track', 'ViewContent', {}, { eventID: eventId('vc') });
+            });
+            productObserver.disconnect();
+          }
+        });
+      }, { threshold: 0.35 });
+      productObserver.observe(productSection);
+    } else {
+      once('view_content', function () {
+        fbq('track', 'ViewContent', {}, { eventID: eventId('vc') });
+      });
+    }
+  }
+
+  /*
+   * Purchase: fire when the order form passes validation and the order
+   * request is created. This records a completed form submission as a
+   * Purchase event; it does not verify that payment was received.
+   */
+  var form = document.getElementById('orderForm');
+  if (form) {
+    form.addEventListener('order:saved', function () {
+      once('purchase', function () {
+        fbq('track', 'Purchase', {
+          value: 43500,
+          currency: 'NGN'
+        }, {
+          eventID: eventId('purchase')
+        });
+      });
+    });
+
+    /* Contact: the customer is being handed over to WhatsApp. */
+    form.addEventListener('order:whatsapp', function () {
+      once('contact', function () {
+        fbq('track', 'Contact', {}, { eventID: eventId('contact') });
+      });
+    });
+  }
+
+  /* Optional engagement diagnostics; these are custom events, not sales. */
+  var scrollMarks = [25, 50, 75, 90];
+  function trackScrollDepth() {
+    var doc = document.documentElement;
+    var maxScroll = doc.scrollHeight - window.innerHeight;
+    if (maxScroll <= 0) return;
+
+    var percent = Math.round((window.scrollY / maxScroll) * 100);
+    scrollMarks.forEach(function (mark) {
+      if (percent >= mark) {
+        once('scroll_' + mark, function () {
+          fbq('trackCustom', 'ScrollDepth', { percent: mark });
+        });
+      }
+    });
+  }
+  window.addEventListener('scroll', trackScrollDepth, { passive: true });
+
+  [15, 30, 60, 120].forEach(function (seconds) {
+    window.setTimeout(function () {
+      fbq('trackCustom', 'TimeOnPage', { seconds: seconds });
+    }, seconds * 1000);
+  });
+})();
+</script>
+
+</body>
+</html>
